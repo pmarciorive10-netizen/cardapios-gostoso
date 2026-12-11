@@ -11,8 +11,10 @@ de pedidos e também ao WhatsApp do restaurante.
   - Pedidos: https://barraca-pedidos-backend.onrender.com
   - WhatsApp de pedidos: (84) 99182-5363
 - `caipirao/` — Caipirão Gostoso, Av. dos Arrecifes 1066, Centro
-  - Pedidos só pelo WhatsApp, sem backend/painel por enquanto
+  - Pedidos: https://caipirao-pedidos-backend.onrender.com
   - WhatsApp de pedidos: (84) 99479-2537
+- `painel-caipirao/` — Painel da cozinha do Caipirão Gostoso (PIN da equipe)
+  - Pedidos: https://caipirao-pedidos-backend.onrender.com
 
 Os painéis da cozinha (PIN por restaurante) leem os pedidos desses backends.
 Para atualizar um cardápio, basta substituir o `index.html` da pasta e
