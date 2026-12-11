@@ -10,6 +10,9 @@ de pedidos e também ao WhatsApp do restaurante.
 - `barraca/` — Barraca do Camarão, Praia de Tourinhos (consumo no local)
   - Pedidos: https://barraca-pedidos-backend.onrender.com
   - WhatsApp de pedidos: (84) 99182-5363
+- `caipirao/` — Caipirão Gostoso, Av. dos Arrecifes 1066, Centro
+  - Pedidos só pelo WhatsApp, sem backend/painel por enquanto
+  - WhatsApp de pedidos: (84) 99479-2537
 
 Os painéis da cozinha (PIN por restaurante) leem os pedidos desses backends.
 Para atualizar um cardápio, basta substituir o `index.html` da pasta e
