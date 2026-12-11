@@ -802,6 +802,33 @@
           linhas.push("");
           linhas.push("Observações: " + obs);
         }
+        // Envio silencioso ao painel da cozinha (o WhatsApp continua sendo a fonte oficial do pedido).
+        try {
+          var panelItems = [];
+          for (var id in carrinho) {
+            var pi = ITENS[id];
+            panelItems.push({ name: pi.nome, qty: carrinho[id], price: pi.preco });
+          }
+          var panelNotes = obs;
+          if (selPag.value === "Dinheiro" && troco) panelNotes = (panelNotes ? panelNotes + " | " : "") + "Troco para " + troco;
+          fetch("https://caipirao-pedidos-backend.onrender.com/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              customerName: nome,
+              address: entrega ? endereco : "",
+              reference: entrega ? ref : "",
+              fulfillment: entrega ? "entrega" : "retirada",
+              payment: selPag.value,
+              items: panelItems,
+              subtotal: subtotal(),
+              deliveryFee: entrega ? TAXA_ENTREGA : 0,
+              total: total(),
+              notes: panelNotes
+            }),
+            keepalive: true
+          }).catch(function () {});
+        } catch (err) { /* painel indisponível: segue só pelo WhatsApp */ }
         var url = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(linhas.join("\n"));
         window.open(url, "_blank");
       });
