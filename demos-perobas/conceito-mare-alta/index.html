@@ -42,8 +42,29 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .dots{display:flex;gap:9px}
 .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,248,236,.35);transition:all .4s;padding:0}
 .dot.on{background:var(--accent);transform:scale(1.45)}
-.scroll-hint{position:absolute;bottom:74px;white-space:nowrap;left:50%;transform:translateX(-50%);z-index:6;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.8;animation:hint 2s ease-in-out infinite}
+.scroll-hint{position:absolute;bottom:70px;white-space:nowrap;left:50%;transform:translateX(-50%);z-index:6;font-size:10px;letter-spacing:.24em;text-transform:uppercase;opacity:.92;animation:hint 2s ease-in-out infinite;color:var(--ink);text-decoration:none;padding:8px 10px}
 @keyframes hint{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+
+/* ---------- ESCOLHA QUE VIRA PEDIDO ---------- */
+.choice{position:relative;background:#082f3d;color:var(--ink);padding:58px 20px 52px;overflow:hidden}
+.choice::before{content:"";position:absolute;inset:auto -20% -46% -20%;height:280px;background:radial-gradient(ellipse at center,rgba(255,183,3,.28),transparent 68%);pointer-events:none}
+.choice-inner{position:relative;z-index:1;max-width:640px;margin:0 auto;text-align:center}
+.choice .kicker{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#ffb703;margin-bottom:12px}
+.choice h2{font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:900}
+.choice .lead{margin:14px auto 28px;max-width:430px;font-size:16px;font-style:italic;line-height:1.55;opacity:.88}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.choice-btn{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:112px;padding:18px;border-radius:22px;color:#fff8ec;text-decoration:none;overflow:hidden;box-shadow:0 18px 34px rgba(0,0,0,.28);isolation:isolate}
+.choice-btn::after{content:"↗";position:absolute;top:14px;right:16px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:var(--choice-accent)}
+.choice-btn::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-58px;top:-64px;background:var(--choice-accent);opacity:.22;z-index:-1}
+.choice-btn b{font-size:25px;line-height:1.05}
+.choice-btn span{margin-top:7px;font-size:13.5px;font-style:italic;line-height:1.35;opacity:.9}
+.choice-btn small{margin-top:13px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--choice-accent)}
+.choice-camarao{--choice-accent:#ffb703;background:#0b3d3a}
+.choice-peixe{--choice-accent:#ffd60a;background:#7a2e0e}
+.choice-moqueca{--choice-accent:#ffb703;background:#6d0f1b}
+.choice-lagosta{--choice-accent:#f4a261;background:#0a2540}
+.choice-menu{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:22px;padding:14px 22px;border:1px solid rgba(255,248,236,.65);border-radius:999px;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;text-decoration:none;background:rgba(255,248,236,.06)}
+@media(max-width:359px){.choice-grid{grid-template-columns:1fr}.choice-btn{min-height:96px}}
 
 /* ---------- CARDÁPIO ---------- */
 .menu{background:#fff8ec;color:#22302c;padding:56px 20px 40px}
@@ -109,7 +130,40 @@ footer .fine{opacity:.65;font-size:11.5px;max-width:420px;margin:10px auto 0}
     <div class="dots" id="dots"></div>
     <button class="arrow" id="next" aria-label="Próximo prato">›</button>
   </div>
-  <div class="scroll-hint">Deslize · cardápio abaixo</div>
+  <a class="scroll-hint" href="#cardapio">Pular intro · ver cardápio ↓</a>
+</section>
+
+<section class="choice" id="escolha" aria-labelledby="choiceTitle">
+  <div class="choice-inner">
+    <p class="kicker">Agora é com você</p>
+    <h2 id="choiceTitle">Qual sua vontade hoje?</h2>
+    <p class="lead">Escolha o prato que chamou sua atenção. A conversa já abre no WhatsApp com a mensagem certa.</p>
+
+    <div class="choice-grid">
+      <a class="choice-btn choice-camarao" href="https://wa.me/5584991951244?text=Ol%C3%A1%21%20Vi%20o%20conceito%20de%20card%C3%A1pio%20cinematogr%C3%A1fico%20e%20quero%20um%20assim%20pro%20meu%20restaurante%20%E2%80%94%20me%20chamou%20aten%C3%A7%C3%A3o%20a%20parte%20do%20camar%C3%A3o." target="_blank" rel="noopener">
+        <b>Camarão</b>
+        <span>No alho e óleo, direto da frigideira.</span>
+        <small>Quero esse estilo</small>
+      </a>
+      <a class="choice-btn choice-peixe" href="https://wa.me/5584991951244?text=Ol%C3%A1%21%20Vi%20o%20conceito%20de%20card%C3%A1pio%20cinematogr%C3%A1fico%20e%20quero%20um%20assim%20pro%20meu%20restaurante%20%E2%80%94%20me%20chamou%20aten%C3%A7%C3%A3o%20a%20parte%20do%20peixe%20grelhado." target="_blank" rel="noopener">
+        <b>Peixe</b>
+        <span>Inteiro, grelhado com ervas e limão.</span>
+        <small>Quero esse estilo</small>
+      </a>
+      <a class="choice-btn choice-moqueca" href="https://wa.me/5584991951244?text=Ol%C3%A1%21%20Vi%20o%20conceito%20de%20card%C3%A1pio%20cinematogr%C3%A1fico%20e%20quero%20um%20assim%20pro%20meu%20restaurante%20%E2%80%94%20me%20chamou%20aten%C3%A7%C3%A3o%20a%20parte%20da%20moqueca." target="_blank" rel="noopener">
+        <b>Moqueca</b>
+        <span>Panela de barro borbulhando.</span>
+        <small>Quero esse estilo</small>
+      </a>
+      <a class="choice-btn choice-lagosta" href="https://wa.me/5584991951244?text=Ol%C3%A1%21%20Vi%20o%20conceito%20de%20card%C3%A1pio%20cinematogr%C3%A1fico%20e%20quero%20um%20assim%20pro%20meu%20restaurante%20%E2%80%94%20me%20chamou%20aten%C3%A7%C3%A3o%20a%20parte%20da%20lagosta." target="_blank" rel="noopener">
+        <b>Lagosta</b>
+        <span>Na manteiga de ervas, pra ocasião especial.</span>
+        <small>Quero esse estilo</small>
+      </a>
+    </div>
+
+    <a class="choice-menu" href="#cardapio">Ver o cardápio completo ↓</a>
+  </div>
 </section>
 
 <section class="menu" id="cardapio">
