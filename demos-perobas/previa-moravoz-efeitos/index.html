@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoraVoz — Prévia visual com efeitos</title>
+<meta name="description" content="Prévia visual interativa do MoraVoz com microinterações. Simulação: não é o aplicativo.">
+<style>
+:root{
+  --navy:#071426; --navy2:#0b1f3a; --azul:#1f7ae0; --azul-claro:#5db2ff;
+  --dourado:#c9a24b; --texto:#eef4fb; --suave:#9db4cc; --verde:#22c55e; --vermelho:#e5484d;
+  --cartao:rgba(255,255,255,.06); --borda:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:#04101f;color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+button{font:inherit;cursor:pointer;border:0}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
+
+.faixa{position:sticky;top:0;z-index:60;background:var(--dourado);color:#1a1405;text-align:center;
+  font-weight:700;font-size:.85rem;padding:.5rem .75rem;letter-spacing:.02em}
+.telefone{max-width:430px;margin:0 auto;background:linear-gradient(180deg,var(--navy2),var(--navy) 55%,#050f1e);
+  min-height:100dvh;position:relative;overflow:hidden}
+.topo{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.1rem .4rem}
+.marca{font-size:1.35rem;font-weight:800;letter-spacing:.01em}
+.marca span{color:var(--azul-claro)}
+.reiniciar{background:var(--cartao);color:var(--texto);border:1px solid var(--borda);
+  border-radius:999px;padding:.45rem .9rem;font-size:.85rem;font-weight:600}
+.legenda{padding:0 1.1rem .8rem;color:var(--suave);font-size:.9rem}
+
+/* ---------- Tela 1: chamada chegando ---------- */
+.chamada{margin:.4rem 1rem 1rem;border-radius:26px;overflow:hidden;border:1px solid var(--borda);
+  background:var(--navy2);transition:transform .45s cubic-bezier(.22,1,.36,1),border-radius .45s}
+.chamada.expandida{transform:scale(1.02);border-radius:20px}
+.cena{position:relative;height:340px;overflow:hidden}
+.cena svg{position:absolute;inset:-6% 0;width:100%;height:112%;will-change:transform}
+.cena .veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,20,38,.05),rgba(7,20,38,.55) 70%,rgba(7,20,38,.92))}
+.rotulo-foto{position:absolute;top:.7rem;left:.7rem;background:rgba(4,16,31,.72);color:#dbe9f7;
+  font-size:.72rem;font-weight:600;padding:.3rem .6rem;border-radius:999px;border:1px solid var(--borda)}
+.pulso-qr{position:absolute;right:.9rem;top:.9rem;width:14px;height:14px;border-radius:50%;background:var(--verde)}
+.pulso-qr::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--verde);
+  animation:anel 1.6s ease-out infinite}
+@keyframes anel{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.quem{position:absolute;left:1.1rem;right:1.1rem;bottom:1rem}
+.mascara{overflow:hidden}
+.mascara>*{display:block;animation:subir .7s cubic-bezier(.22,1,.36,1) backwards}
+.mascara .d1{animation-delay:.15s}.mascara .d2{animation-delay:.3s}
+@keyframes subir{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.quem .rotulo{color:var(--azul-claro);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.14em}
+.quem h1{font-size:1.9rem;line-height:1.12;font-weight:800}
+.quem p{color:#cfe0f2;font-size:.95rem}
+.acoes-chamada{display:grid;grid-template-columns:1fr 1.35fr;gap:.8rem;padding:1rem}
+.btn{border-radius:18px;padding:1.05rem .8rem;font-weight:800;font-size:1.05rem;color:#fff;
+  transition:transform .12s ease,filter .12s ease;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn:hover{filter:brightness(1.08)}
+.btn-recusar{background:#3a1620;color:#ffb4b8;border:1px solid rgba(229,72,77,.45)}
+.btn-atender{background:linear-gradient(180deg,#2bd46b,#16a34a);box-shadow:0 10px 26px rgba(34,197,94,.35)}
+.btn svg{width:22px;height:22px;flex:none}
+.estado-chamada{padding:0 1rem 1rem;color:var(--suave);font-size:.9rem;text-align:center;min-height:1.4em}
+
+/* ---------- Tela 2: vídeo simulado ---------- */
+.video{display:none;margin:0 1rem 1rem;border-radius:26px;overflow:hidden;border:1px solid var(--borda);background:#000}
+.video.aberto{display:block;animation:expandir .5s cubic-bezier(.22,1,.36,1)}
+@keyframes expandir{from{transform:scale(.92);opacity:.4}to{transform:scale(1);opacity:1}}
+.tela-video{position:relative;height:380px}
+.tela-video svg{position:absolute;inset:0;width:100%;height:100%}
+.selo-video{position:absolute;top:.7rem;left:.7rem;background:rgba(4,16,31,.72);border:1px solid var(--borda);
+  border-radius:999px;padding:.3rem .65rem;font-size:.75rem;font-weight:700}
+.tempo{position:absolute;top:.7rem;right:.7rem;background:rgba(4,16,31,.72);border-radius:999px;
+  padding:.3rem .65rem;font-size:.8rem;font-variant-numeric:tabular-nums}
+.minha-camera{position:absolute;right:.8rem;bottom:.8rem;width:104px;height:140px;border-radius:16px;
+  border:2px solid rgba(255,255,255,.35);background:rgba(7,20,38,.88);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.35rem;text-align:center;padding:.5rem;font-size:.72rem;color:var(--suave)}
+.minha-camera.ligada{background:linear-gradient(160deg,#123a63,#0b1f3a);color:#dbe9f7}
+.minha-camera svg{width:30px;height:30px;position:static}
+.controles{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;padding:.9rem;background:var(--navy2)}
+.btn-neutro{background:var(--cartao);color:var(--texto);border:1px solid var(--borda)}
+.btn-encerrar{background:#3a1620;color:#ffb4b8;border:1px solid rgba(229,72,77,.45)}
+.portao-wrap{padding:0 .9rem 1rem;background:var(--navy2)}
+.btn-portao{width:100%;background:linear-gradient(180deg,var(--azul),#1663bd);font-size:1.2rem;padding:1.2rem;
+  border-radius:20px;box-shadow:0 12px 30px rgba(31,122,224,.4)}
+.btn-portao.pulsando{animation:pulsar .55s ease 2}
+@keyframes pulsar{0%{box-shadow:0 0 0 0 rgba(93,178,255,.75)}100%{box-shadow:0 0 0 26px rgba(93,178,255,0)}}
+.btn-portao.aberto{background:linear-gradient(180deg,#2bd46b,#16a34a)}
+.aviso-sim{padding:0 1rem 1rem;background:var(--navy2);color:var(--suave);font-size:.8rem;text-align:center}
+
+/* ---------- Seções ---------- */
+section{padding:1.4rem 1rem .4rem}
+section h2{font-size:1.3rem;font-weight:800}
+section .sub{color:var(--suave);font-size:.92rem;margin:.25rem 0 1rem}
+.revelar{opacity:0;transform:translateY(26px);transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.revelar.visivel{opacity:1;transform:none}
+.lista{display:grid;gap:.8rem}
+.imovel{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;overflow:hidden;text-align:left;color:var(--texto);width:100%}
+.imovel .cabeca{display:flex;gap:.9rem;align-items:center;padding:.9rem}
+.imovel .mini{width:64px;height:64px;border-radius:14px;flex:none;overflow:hidden}
+.imovel .mini svg{width:100%;height:100%;display:block}
+.imovel h3{font-size:1.05rem}
+.imovel p{color:var(--suave);font-size:.88rem}
+.imovel .seta{margin-left:auto;color:var(--azul-claro);font-weight:800;transition:transform .3s}
+.imovel .cabeca{display:flex}
+.imovel .detalhe{display:block;max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1)}
+.imovel.expandido .detalhe{max-height:240px}
+.imovel.expandido .seta{transform:rotate(90deg)}
+.detalhe-interno{padding:0 .9rem 1rem;color:#cfe0f2;font-size:.92rem;display:grid;gap:.45rem}
+.detalhe-interno b{color:var(--dourado);font-weight:700}
+.fim-lista{text-align:center;color:var(--suave);font-size:.85rem;padding:1rem 0 .4rem}
+.fim-lista .mola{display:inline-block;transition:transform .5s cubic-bezier(.34,1.8,.4,1)}
+.registro{display:flex;gap:.8rem;align-items:flex-start;background:var(--cartao);border:1px solid var(--borda);
+  border-radius:16px;padding:.85rem .95rem}
+.registro .ponto{width:10px;height:10px;border-radius:50%;background:var(--verde);margin-top:.4rem;flex:none}
+.registro .ponto.negado{background:var(--vermelho)}
+.registro p{font-size:.93rem}
+.registro small{color:var(--suave)}
+
+/* ---------- Cartão de vidro ---------- */
+.vidro-wrap{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--borda)}
+.vidro-wrap>svg{position:absolute;inset:0;width:100%;height:100%}
+.vidro{position:relative;margin:5.2rem 1rem 1rem;background:rgba(10,28,52,.55);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:1.1rem}
+.vidro .rotulo{color:var(--dourado);font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.14em}
+.vidro h3{font-size:1.35rem;margin:.2rem 0}
+.vidro p{color:#d7e6f5;font-size:.93rem}
+.preco{display:flex;align-items:baseline;gap:.5rem;margin:.7rem 0}
+.preco strong{font-size:1.5rem;color:#fff}
+.preco span{color:var(--suave);font-size:.88rem}
+.btn-dourado{width:100%;background:linear-gradient(180deg,#dcb45e,var(--dourado));color:#241a04}
+.rodape{padding:2rem 1.2rem 2.6rem;text-align:center;color:var(--suave);font-size:.88rem}
+.rodape .frase{color:#dbe9f7;font-weight:700;margin-bottom:.4rem}
+.faixa-movel{overflow:hidden;border-block:1px solid var(--borda);background:rgba(255,255,255,.03);margin-top:1.2rem}
+.faixa-movel div{display:flex;gap:2.2rem;white-space:nowrap;padding:.55rem 0;width:max-content;animation:correr 22s linear infinite;
+  color:var(--suave);font-weight:700;font-size:.85rem}
+@keyframes correr{to{transform:translateX(-50%)}}
+
+/* ---------- Confirmação ---------- */
+.fundo-modal{position:fixed;inset:0;background:rgba(2,8,18,.72);backdrop-filter:blur(3px);z-index:80;
+  display:none;align-items:flex-end;justify-content:center}
+.fundo-modal.aberto{display:flex}
+.modal{width:min(430px,100%);max-height:92dvh;overflow:auto;background:var(--navy2);border:1px solid var(--borda);border-bottom:0;
+  border-radius:26px 26px 0 0;padding:1.4rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom));
+  animation:sobe .35s cubic-bezier(.22,1,.36,1)}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal h2{font-size:1.35rem;margin-bottom:.35rem}
+.modal p{color:var(--suave);margin-bottom:1.1rem}
+.modal .acoes{display:grid;grid-template-columns:1fr 1.3fr;gap:.8rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .mascara>*{transform:none}
+  .revelar{opacity:1;transform:none}
+  .faixa-movel div{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="faixa">Prévia visual — não é o aplicativo · nenhum comando real é enviado</div>
+
+<main class="telefone" id="topo">
+  <header class="topo">
+    <div class="marca">Mora<span>Voz</span></div>
+    <button class="reiniciar" id="btn-reiniciar" type="button">Reiniciar prévia</button>
+  </header>
+  <p class="legenda">Toque nas telas como se fosse o morador recebendo uma visita. Tudo aqui é simulação.</p>
+
+  <!-- 1) Chamada chegando -->
+  <div class="chamada" id="cartao-chamada">
+    <div class="cena" id="cena">
+      <svg id="cena-svg" viewBox="0 0 400 380" preserveAspectRatio="xMidYMid slice" role="img"
+           aria-label="Ilustração de portão de condomínio ao entardecer, com visitante aguardando">
+        <defs>
+          <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#123a63"/><stop offset=".55" stop-color="#1f5fa8"/>
+            <stop offset="1" stop-color="#e8a34c"/>
+          </linearGradient>
+          <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a3c55"/><stop offset="1" stop-color="#101d30"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#ceu)"/>
+        <circle cx="322" cy="238" r="34" fill="#f6c177" opacity=".9"/>
+        <rect y="292" width="400" height="88" fill="url(#chao)"/>
+        <g fill="#0b1f3a">
+          <rect x="0" y="150" width="52" height="150"/><rect x="348" y="150" width="52" height="150"/>
+        </g>
+        <g stroke="#d7e6f5" stroke-width="5" stroke-linecap="round">
+          <line x1="66" y1="168" x2="66" y2="296"/><line x1="96" y1="168" x2="96" y2="296"/>
+          <line x1="126" y1="168" x2="126" y2="296"/><line x1="156" y1="168" x2="156" y2="296"/>
+          <line x1="186" y1="168" x2="186" y2="296"/><line x1="216" y1="168" x2="216" y2="296"/>
+          <line x1="246" y1="168" x2="246" y2="296"/><line x1="276" y1="168" x2="276" y2="296"/>
+          <line x1="306" y1="168" x2="306" y2="296"/><line x1="336" y1="168" x2="336" y2="296"/>
+          <line x1="56" y1="182" x2="346" y2="182"/><line x1="56" y1="282" x2="346" y2="282"/>
+        </g>
+        <g>
+          <circle cx="200" cy="212" r="17" fill="#f2c9a0"/>
+          <path d="M172 296c0-34 12-52 28-52s28 18 28 52z" fill="#1663bd"/>
+          <rect x="238" y="246" width="26" height="44" rx="5" fill="#0b1f3a" stroke="#5db2ff" stroke-width="2"/>
+        </g>
+        <rect x="296" y="196" width="40" height="40" rx="6" fill="#fff"/>
+        <g fill="#0b1f3a">
+          <rect x="302" y="202" width="10" height="10"/><rect x="320" y="202" width="10" height="10"/>
+          <rect x="302" y="220" width="10" height="10"/><rect x="316" y="216" width="6" height="6"/>
+          <rect x="324" y="224" width="6" height="6"/>
+        </g>
+      </svg>
+      <div class="veu"></div>
+      <span class="rotulo-foto">Imagem ilustrativa da entrada</span>
+      <span class="pulso-qr" aria-hidden="true"></span>
+      <div class="quem">
+        <div class="mascara"><span class="rotulo">Visitante no portão</span></div>
+        <div class="mascara"><h1 class="d1">Casa LL</h1></div>
+        <div class="mascara"><p class="d2">Escaneou o QR e está chamando você</p></div>
+      </div>
+    </div>
+    <div class="acoes-chamada" id="acoes-chamada">
+      <button class="btn btn-recusar" id="btn-recusar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z" transform="rotate(135 12 12)"/></svg>
+        Recusar
+      </button>
+      <button class="btn btn-atender" id="btn-atender" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+        Atender
+      </button>
+    </div>
+    <p class="estado-chamada" id="estado-chamada" role="status">Chamando… toque em Atender para ver a transição.</p>
+  </div>
+
+  <!-- 2) Vídeo simulado -->
+  <div class="video" id="tela-video" aria-hidden="true">
+    <div class="tela-video">
+      <svg viewBox="0 0 400 380" preserveAspectRatio="xMidYMid slice" role="img"
+           aria-label="Visitante aguardando no portão, imagem ilustrativa">
+        <rect width="400" height="380" fill="#123a63"/>
+        <rect y="300" width="400" height="80" fill="#101d30"/>
+        <g stroke="#d7e6f5" stroke-width="5" stroke-linecap="round" opacity=".85">
+          <line x1="40" y1="90" x2="40" y2="306"/><line x1="90" y1="90" x2="90" y2="306"/>
+          <line x1="310" y1="90" x2="310" y2="306"/><line x1="360" y1="90" x2="360" y2="306"/>
+          <line x1="24" y1="110" x2="376" y2="110"/>
+        </g>
+        <circle cx="200" cy="168" r="42" fill="#f2c9a0"/>
+        <path d="M128 380c0-86 32-128 72-128s72 42 72 128z" fill="#1663bd"/>
+        <path d="M158 168a42 42 0 0 1 84 0z" fill="#2b2118"/>
+      </svg>
+      <span class="selo-video">Visitante · imagem ilustrativa</span>
+      <span class="tempo" id="tempo">00:00</span>
+      <div class="minha-camera" id="minha-camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="m2 2 20 20"/><path d="M9.9 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <circle cx="12" cy="12" r="3.2"/>
+        </svg>
+        <span id="texto-camera">Sua câmera está desligada</span>
+      </div>
+    </div>
+    <div class="controles">
+      <button class="btn btn-neutro" id="btn-camera" type="button">Abrir câmera</button>
+      <button class="btn btn-encerrar" id="btn-encerrar" type="button">Encerrar</button>
+    </div>
+    <div class="portao-wrap">
+      <button class="btn btn-portao" id="btn-portao" type="button">Abrir portão</button>
+    </div>
+    <p class="aviso-sim">Simulação: nenhum portão de verdade é acionado nesta prévia.</p>
+  </div>
+
+  <!-- 4) Imóveis e registros -->
+  <section aria-labelledby="titulo-imoveis">
+    <h2 id="titulo-imoveis">Meus imóveis</h2>
+    <p class="sub">Toque num imóvel: o cartão cresce no lugar, sem trocar de tela.</p>
+    <div class="lista" id="lista-imoveis">
+      <button class="imovel revelar" type="button" aria-expanded="false">
+        <span class="cabeca">
+          <span class="mini"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1f5fa8"/><rect y="44" width="64" height="20" fill="#101d30"/><g stroke="#d7e6f5" stroke-width="3"><line x1="14" y1="18" x2="14" y2="46"/><line x1="26" y1="18" x2="26" y2="46"/><line x1="38" y1="18" x2="38" y2="46"/><line x1="50" y1="18" x2="50" y2="46"/></g></svg></span>
+          <span><h3>Casa LL</h3><p>Residência · portão principal</p></span>
+          <span class="seta">›</span>
+        </span>
+        <span class="detalhe"><span class="detalhe-interno">
+          <span><b>Visitante:</b> escaneia o QR e chama você por voz e vídeo.</span>
+          <span><b>Você:</b> atende no aplicativo e autoriza abrir o portão.</span>
+          <span><b>Registro:</b> cada acesso fica guardado e não pode ser apagado.</span>
+        </span></span>
+      </button>
+
+      <button class="imovel revelar" type="button" aria-expanded="false">
+        <span class="cabeca">
+          <span class="mini"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#e8a34c"/><rect y="44" width="64" height="20" fill="#7a4a1e"/><path d="M10 44 32 22l22 22z" fill="#0b1f3a"/><rect x="26" y="34" width="12" height="10" fill="#f6c177"/></svg></span>
+          <span><h3>Casa de temporada</h3><p>Hóspede entra com senha</p></span>
+          <span class="seta">›</span>
+        </span>
+        <span class="detalhe"><span class="detalhe-interno">
+          <span><b>Sem chamada:</b> o hóspede escaneia o QR e digita a senha de 6 dígitos da estadia.</span>
+          <span><b>Sem aplicativo:</b> nada para instalar no celular do hóspede.</span>
+          <span><b>Validade:</b> a senha vale só durante a estadia combinada.</span>
+        </span></span>
+      </button>
+
+      <button class="imovel revelar" type="button" aria-expanded="false">
+        <span class="cabeca">
+          <span class="mini"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#123a63"/><g fill="#5db2ff"><rect x="12" y="14" width="16" height="36" rx="2"/><rect x="36" y="8" width="16" height="42" rx="2"/></g><g fill="#071426"><rect x="16" y="20" width="8" height="6"/><rect x="16" y="30" width="8" height="6"/><rect x="40" y="16" width="8" height="6"/><rect x="40" y="26" width="8" height="6"/></g></svg></span>
+          <span><h3>Condomínio</h3><p>Moradores, síndico e portaria</p></span>
+          <span class="seta">›</span>
+        </span>
+        <span class="detalhe"><span class="detalhe-interno">
+          <span><b>Morador:</b> recebe a chamada no aplicativo.</span>
+          <span><b>Síndico e porteiro:</b> acompanham pelo painel.</span>
+          <span><b>Isolamento:</b> cada condomínio enxerga só os seus acessos.</span>
+        </span></span>
+      </button>
+    </div>
+    <p class="fim-lista"><span class="mola" id="mola">— fim da lista de imóveis —</span></p>
+  </section>
+
+  <section aria-labelledby="titulo-registros">
+    <h2 id="titulo-registros">Últimos acessos</h2>
+    <p class="sub">Exemplos fictícios, só para mostrar o movimento da lista.</p>
+    <div class="lista">
+      <div class="registro revelar"><span class="ponto"></span><p>Visitante autorizado na Casa LL<br><small>Hoje, há poucos minutos · exemplo</small></p></div>
+      <div class="registro revelar"><span class="ponto"></span><p>Hóspede entrou com senha da estadia<br><small>Ontem à tarde · exemplo</small></p></div>
+      <div class="registro revelar"><span class="ponto negado"></span><p>Senha incorreta na casa de temporada<br><small>Ontem de manhã · exemplo</small></p></div>
+      <div class="registro revelar"><span class="ponto"></span><p>Morador abriu o portão pelo aplicativo<br><small>Anteontem · exemplo</small></p></div>
+    </div>
+  </section>
+
+  <!-- 5) Cartão de vidro -->
+  <section aria-labelledby="titulo-plano">
+    <h2 id="titulo-plano">Plano para o seu imóvel</h2>
+    <p class="sub">Cartão de vidro fosco sobre a foto da entrada.</p>
+    <div class="vidro-wrap revelar">
+      <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="340" fill="#1f5fa8"/>
+        <circle cx="330" cy="70" r="42" fill="#f6c177"/>
+        <rect y="250" width="400" height="90" fill="#101d30"/>
+        <g stroke="#d7e6f5" stroke-width="6" stroke-linecap="round">
+          <line x1="60" y1="120" x2="60" y2="258"/><line x1="110" y1="120" x2="110" y2="258"/>
+          <line x1="160" y1="120" x2="160" y2="258"/><line x1="210" y1="120" x2="210" y2="258"/>
+          <line x1="260" y1="120" x2="260" y2="258"/><line x1="310" y1="120" x2="310" y2="258"/>
+          <line x1="40" y1="140" x2="340" y2="140"/>
+        </g>
+      </svg>
+      <div class="vidro">
+        <span class="rotulo">MoraVoz completo</span>
+        <h3>Chamada no portão, abertura pelo celular</h3>
+        <p>Visitante chama, você vê, conversa e autoriza — com registro de cada acesso.</p>
+        <div class="preco"><strong>Preço a confirmar</strong><span>conforme o imóvel</span></div>
+        <button class="btn btn-dourado" id="btn-plano" type="button">Quero conhecer</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa-movel" aria-hidden="true">
+    <div>
+      <span>Visitante chama pelo QR</span><span>Você atende no celular</span><span>Portão abre com sua autorização</span>
+      <span>Registro de cada acesso</span><span>Visitante chama pelo QR</span><span>Você atende no celular</span>
+      <span>Portão abre com sua autorização</span><span>Registro de cada acesso</span>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <p class="frase">Tecnologia que conecta segurança, praticidade e liberdade.</p>
+    <p>Prévia visual de efeitos — imagens ilustrativas, dados fictícios e nenhum comando real.</p>
+  </footer>
+</main>
+
+<!-- Confirmação do portão -->
+<div class="fundo-modal" id="fundo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal">
+    <h2 id="modal-titulo">Abrir o portão da Casa LL?</h2>
+    <p>O visitante está aguardando. Nesta prévia, nada abre de verdade.</p>
+    <div class="acoes">
+      <button class="btn btn-neutro" id="btn-cancelar" type="button">Cancelar</button>
+      <button class="btn btn-atender" id="btn-confirmar" type="button">Sim, abrir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(location.search.indexOf("qa") > -1){
+    var estiloQa = document.createElement("style");
+    estiloQa.textContent = "*,*::before,*::after{animation:none!important;transition:none!important}" +
+      ".revelar{opacity:1!important;transform:none!important}";
+    document.head.appendChild(estiloQa);
+    reduzido = true;
+  }
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* Paralaxe leve da cena (deriva lenta + inclinação do toque/mouse) */
+  var cenaSvg = $("cena-svg"), cena = $("cena"), alvoX = 0, atualX = 0, inicio = performance.now();
+  if(!reduzido){
+    cena.addEventListener("pointermove", function(e){
+      var r = cena.getBoundingClientRect();
+      alvoX = ((e.clientX - r.left) / r.width - .5) * 14;
+    });
+    (function animar(agora){
+      var deriva = Math.sin((agora - inicio) / 2600) * 6;
+      atualX += (alvoX - atualX) * .06;
+      cenaSvg.style.transform = "translateX(" + (deriva + atualX).toFixed(2) + "px)";
+      requestAnimationFrame(animar);
+    })(inicio);
+  }
+
+  /* Chamada */
+  var cartao = $("cartao-chamada"), video = $("tela-video"), estado = $("estado-chamada");
+  var relogio = null, segundos = 0;
+  function formatar(s){
+    var m = String(Math.floor(s/60)).padStart(2,"0"), ss = String(s%60).padStart(2,"0");
+    return m + ":" + ss;
+  }
+  $("btn-atender").addEventListener("click", function(){
+    cartao.classList.add("expandida");
+    estado.textContent = "Conectando…";
+    setTimeout(function(){
+      cartao.style.display = "none";
+      video.classList.add("aberto");
+      video.setAttribute("aria-hidden","false");
+      segundos = 0; $("tempo").textContent = "00:00";
+      relogio = setInterval(function(){ segundos++; $("tempo").textContent = formatar(segundos); }, 1000);
+      video.scrollIntoView({behavior: reduzido ? "auto" : "smooth", block:"start"});
+    }, reduzido ? 0 : 380);
+  });
+  $("btn-recusar").addEventListener("click", function(){
+    estado.textContent = "Chamada recusada nesta simulação. Use “Reiniciar prévia” para tentar de novo.";
+    $("acoes-chamada").style.opacity = ".45";
+    $("acoes-chamada").style.pointerEvents = "none";
+  });
+  $("btn-encerrar").addEventListener("click", function(){
+    clearInterval(relogio);
+    video.classList.remove("aberto");
+    video.setAttribute("aria-hidden","true");
+    cartao.style.display = "";
+    cartao.classList.remove("expandida");
+    estado.textContent = "Chamada encerrada. Toque em Atender para repetir a simulação.";
+    cartao.scrollIntoView({behavior: reduzido ? "auto" : "smooth", block:"start"});
+  });
+
+  /* Câmera do morador: começa desligada */
+  var cameraLigada = false;
+  $("btn-camera").addEventListener("click", function(){
+    cameraLigada = !cameraLigada;
+    $("minha-camera").classList.toggle("ligada", cameraLigada);
+    $("texto-camera").textContent = cameraLigada ? "Sua câmera está aberta (simulação)" : "Sua câmera está desligada";
+    this.textContent = cameraLigada ? "Fechar câmera" : "Abrir câmera";
+  });
+
+  /* Portão: confirmação com fundo escurecido, depois pulsar */
+  var modal = $("fundo-modal"), btnPortao = $("btn-portao");
+  btnPortao.addEventListener("click", function(){
+    if(btnPortao.dataset.estado === "aberto") return;
+    modal.classList.add("aberto");
+    $("btn-confirmar").focus();
+  });
+  function fecharModal(){ modal.classList.remove("aberto"); btnPortao.focus(); }
+  $("btn-cancelar").addEventListener("click", fecharModal);
+  modal.addEventListener("click", function(e){ if(e.target === modal) fecharModal(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && modal.classList.contains("aberto")) fecharModal();
+  });
+  $("btn-confirmar").addEventListener("click", function(){
+    modal.classList.remove("aberto");
+    btnPortao.disabled = true;
+    btnPortao.textContent = "Portão abrindo…";
+    btnPortao.classList.remove("pulsando");
+    void btnPortao.offsetWidth;
+    btnPortao.classList.add("pulsando");
+    setTimeout(function(){
+      btnPortao.textContent = "Portão aberto";
+      btnPortao.classList.add("aberto");
+      btnPortao.dataset.estado = "aberto";
+      btnPortao.disabled = false;
+    }, reduzido ? 60 : 1400);
+  });
+
+  /* Cartões de imóvel que crescem no lugar */
+  document.querySelectorAll(".imovel").forEach(function(el){
+    el.addEventListener("click", function(){
+      var aberto = el.classList.toggle("expandido");
+      el.setAttribute("aria-expanded", aberto ? "true" : "false");
+    });
+  });
+
+  /* Scroll reveal */
+  var observador = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("visivel"); observador.unobserve(en.target); }
+    });
+  }, {threshold:.18});
+  document.querySelectorAll(".revelar").forEach(function(el){ observador.observe(el); });
+
+  /* Elástico no fim da lista: puxar além do fim estica e volta */
+  var mola = $("mola"), puxando = false, yInicial = 0;
+  window.addEventListener("touchstart", function(e){
+    var fim = window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
+    puxando = fim; yInicial = e.touches[0].clientY;
+  }, {passive:true});
+  window.addEventListener("touchmove", function(e){
+    if(!puxando || reduzido) return;
+    var dy = Math.max(0, yInicial - e.touches[0].clientY);
+    mola.style.transform = "translateY(" + Math.min(dy * .35, 26) + "px) scale(" + (1 + Math.min(dy,80)/900) + ")";
+  }, {passive:true});
+  window.addEventListener("touchend", function(){
+    puxando = false; mola.style.transform = "";
+  }, {passive:true});
+
+  $("btn-plano").addEventListener("click", function(){
+    this.textContent = "Prévia: sem envio de verdade";
+    setTimeout(function(){ $("btn-plano").textContent = "Quero conhecer"; }, 2200);
+  });
+
+  $("btn-reiniciar").addEventListener("click", function(){ window.scrollTo(0,0); location.reload(); });
+  if(location.search.indexOf("qa-video") > -1){ $("btn-atender").click(); }
+  if(location.search.indexOf("qa-modal") > -1){ $("btn-atender").click(); $("btn-portao").click(); }
+})();
+</script>
+</body>
+</html>
